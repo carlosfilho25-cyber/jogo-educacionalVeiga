@@ -11,7 +11,7 @@
     --card-bg: var(--light-blue);
 }
 
-/* Tema Escuro (Respeitando a preferência do sistema) */
+/* Tema Escuro */
 @media (prefers-color-scheme: dark) {
     :root {
         --bg-color: #121212;
@@ -39,6 +39,36 @@ body {
     justify-content: center;
     min-height: 100vh;
     padding: 16px;
+}
+
+/* Telas (Menu e Instruções) */
+.screen {
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background-color: var(--primary-blue);
+    color: var(--white);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+    text-align: center;
+    z-index: 100;
+}
+
+.recipe-book {
+    background-color: var(--white);
+    color: var(--text-dark);
+    padding: 24px;
+    border-radius: 12px;
+    max-width: 400px;
+    width: 100%;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+}
+
+.recipe-book h2 {
+    color: var(--primary-blue);
+    margin-bottom: 10px;
 }
 
 #app {
@@ -79,7 +109,7 @@ h2 {
     color: var(--primary-blue);
 }
 
-/* Estrutura do DNA */
+/* DNA */
 .dna-strand {
     display: flex;
     gap: 8px;
@@ -107,7 +137,6 @@ h2 {
     user-select: none;
 }
 
-/* Inventário */
 .inventory-grid {
     display: flex;
     gap: 10px;
@@ -124,7 +153,6 @@ h2 {
     cursor: grabbing;
 }
 
-/* Área de Drop */
 .dropzone {
     background-color: var(--bg-color);
     border: 2px dashed var(--primary-blue);
@@ -135,7 +163,7 @@ h2 {
     transform: scale(1.05);
 }
 
-/* Botões (Pelo menos 44px conforme as regras) */
+/* Botões */
 button {
     min-height: 44px;
     padding: 10px 20px;
@@ -148,6 +176,12 @@ button {
     color: var(--white);
     width: 100%;
     margin-top: 16px;
+}
+
+.btn-large {
+    font-size: 1.5rem;
+    padding: 16px;
+    max-width: 300px;
 }
 
 button:disabled {
@@ -174,7 +208,6 @@ button:disabled {
 .feedback-success { background-color: var(--success); }
 .feedback-error { background-color: var(--error); }
 
-/* Fim de Jogo */
 #end-screen {
     position: absolute;
     top: 0; left: 0; right: 0; bottom: 0;

@@ -1,11 +1,11 @@
-// Variáveis principais do jogo
+// Variáveis principais
 const totalReceitas = 8;
 let receitaAtual = 0;
 let vidas = 3;
 let sequenciaJogador = [];
 let tempoInicio = Date.now();
 
-// Lista de receitas (os desafios de DNA)
+// Receitas
 const receitas = [
     { alvo: ['A', 'T', 'C', 'G'], nome: 'Olho Azul' },
     { alvo: ['T', 'A', 'G', 'C'], nome: 'Cabelo Liso' },
@@ -17,40 +17,56 @@ const receitas = [
     { alvo: ['G', 'T', 'C', 'A'], nome: 'Fator RH' }
 ];
 
-// Elementos da tela
+// Elementos
+const elStartScreen = document.getElementById('start-screen');
+const elInstructionsScreen = document.getElementById('instructions-screen');
+const elApp = document.getElementById('app');
+
 const elVidas = document.getElementById('lives');
 const elProgresso = document.getElementById('progress');
 const elAlvoDNA = document.getElementById('target-dna');
 const elJogadorDNA = document.getElementById('player-dna');
-const elInventario = document.getElementById('inventory');
 const btnValidar = document.getElementById('btn-validate');
 const elFeedback = document.getElementById('feedback-message');
 const elEndScreen = document.getElementById('end-screen');
 const elEndTitle = document.getElementById('end-title');
 const elEndText = document.getElementById('end-text');
-const btnRestart = document.getElementById('btn-restart');
 
-// Contrato do portal (Avisar que o jogo carregou)
+// Contrato do portal
 window.parent.postMessage({ type: "vrgame:ready" }, "*");
-
-// Configurar tamanho da tela
 function enviarTamanho() {
     window.parent.postMessage({ type: "vrgame:resize", height: document.body.scrollHeight }, "*");
 }
 window.addEventListener('resize', enviarTamanho);
 enviarTamanho();
 
-// Iniciar o jogo
+// FLUXO DE TELAS
+document.getElementById('btn-play').addEventListener('click', () => {
+    elStartScreen.classList.add('hidden');
+    elInstructionsScreen.classList.remove('hidden');
+});
+
+document.getElementById('btn-start-game').addEventListener('click', () => {
+    elInstructionsScreen.classList.add('hidden');
+    elApp.classList.remove('hidden');
+    iniciarJogo();
+});
+
+document.getElementById('btn-restart').addEventListener('click', () => {
+    elEndScreen.classList.add('hidden');
+    elApp.classList.add('hidden');
+    elStartScreen.classList.remove('hidden'); // Volta pro menu inicial
+});
+
+// INICIAR O JOGO
 function iniciarJogo() {
     receitaAtual = 0;
     vidas = 3;
     tempoInicio = Date.now();
-    elEndScreen.classList.add('hidden');
     atualizarStatus();
     carregarReceita();
 }
 
-// Carregar a receita atual
 function carregarReceita() {
     if (receitaAtual >= totalReceitas) {
         finalizarJogo(true);
@@ -60,7 +76,6 @@ function carregarReceita() {
     const receita = receitas[receitaAtual];
     elAlvoDNA.innerHTML = '';
     
-    // Mostra o nome do gene (ex: Olho Azul)
     const tituloGene = document.createElement('div');
     tituloGene.style.width = '100%';
     tituloGene.style.textAlign = 'center';
@@ -69,7 +84,6 @@ function carregarReceita() {
     tituloGene.innerText = `Gene: ${receita.nome}`;
     elAlvoDNA.appendChild(tituloGene);
 
-    // Cria as peças alvo
     receita.alvo.forEach(base => {
         const box = document.createElement('div');
         box.className = 'base-box';
@@ -81,7 +95,6 @@ function carregarReceita() {
     renderizarBancada();
 }
 
-// Desenhar os espaços vazios na bancada
 function renderizarBancada() {
     elJogadorDNA.innerHTML = '';
     const receita = receitas[receitaAtual];
@@ -91,18 +104,16 @@ function renderizarBancada() {
         slot.className = 'base-box dropzone';
         slot.dataset.index = index;
 
-        // Se o jogador já colocou uma peça aqui
         if (sequenciaJogador[index]) {
             slot.innerText = sequenciaJogador[index];
             slot.classList.remove('dropzone');
             slot.classList.add('draggable');
-            // Clicar remove a peça (ajuda no celular)
+            
             slot.addEventListener('click', () => {
                 sequenciaJogador[index] = null;
                 renderizarBancada();
             });
         } else {
-            // Configurar área de Drop (Arrastar e Soltar)
             slot.addEventListener('dragover', (e) => {
                 e.preventDefault();
                 slot.classList.add('hover');
@@ -120,24 +131,23 @@ function renderizarBancada() {
         elJogadorDNA.appendChild(slot);
     });
 
-    // Só libera o botão de validar se todos os espaços estiverem preenchidos
     const preenchido = sequenciaJogador.length === receita.alvo.length && sequenciaJogador.every(b => b !== null);
     btnValidar.disabled = !preenchido;
 }
 
-// Configurar o inventário (Arrastar e Clicar para celular)
+// Configuração do Inventário (Arrastar e Clicar)
 document.querySelectorAll('.draggable').forEach(item => {
-    // Para Computador (Arrastar)
     item.addEventListener('dragstart', (e) => {
         e.dataTransfer.setData('text', e.target.dataset.base);
     });
 
-    // Para Celular (Clicar) - acha o primeiro espaço vazio
     item.addEventListener('click', () => {
+        // Impede clique se o jogo estiver escondido ou finalizado
+        if (elApp.classList.contains('hidden') || !elEndScreen.classList.contains('hidden')) return;
+
         const receita = receitas[receitaAtual];
         const espacoVazio = sequenciaJogador.findIndex(b => b === null || b === undefined);
         
-        // Se achar um vazio ou ainda não estiver cheio
         if (espacoVazio !== -1 || sequenciaJogador.length < receita.alvo.length) {
             const index = espacoVazio !== -1 ? espacoVazio : sequenciaJogador.length;
             sequenciaJogador[index] = item.dataset.base;
@@ -146,13 +156,11 @@ document.querySelectorAll('.draggable').forEach(item => {
     });
 });
 
-// Atualizar vidas e progresso na tela
 function atualizarStatus() {
     elVidas.innerText = `Vidas: ${'❤️'.repeat(vidas)}`;
     elProgresso.innerText = `Receitas: ${receitaAtual} / ${totalReceitas}`;
 }
 
-// Mostrar mensagens de acerto ou erro
 function mostrarFeedback(texto, tipo) {
     elFeedback.innerText = texto;
     elFeedback.className = tipo === 'sucesso' ? 'feedback-success' : 'feedback-error';
@@ -176,7 +184,7 @@ btnValidar.addEventListener('click', () => {
         vidas--;
         atualizarStatus();
         mostrarFeedback("Errado! O DNA não combina.", 'erro');
-        sequenciaJogador = []; // Limpa a bancada
+        sequenciaJogador = [];
         setTimeout(renderizarBancada, 1000);
 
         if (vidas <= 0) {
@@ -185,7 +193,6 @@ btnValidar.addEventListener('click', () => {
     }
 });
 
-// Fim de Jogo
 function finalizarJogo(vitoria) {
     elEndScreen.classList.remove('hidden');
     
@@ -199,7 +206,6 @@ function finalizarJogo(vitoria) {
         elEndText.innerText = "Você ficou sem vidas. Tente novamente!";
     }
 
-    // Avisar o portal que o jogo terminou
     const tempoTotal = Date.now() - tempoInicio;
     window.parent.postMessage({
         type: "vrgame:finish",
@@ -210,10 +216,7 @@ function finalizarJogo(vitoria) {
     }, "*");
 }
 
-// Botão de reiniciar
-btnRestart.addEventListener('click', iniciarJogo);
-
-// Escutar mensagens do portal (Tema e Tela Cheia)
+// Contrato Portal (Fullscreen)
 window.addEventListener('message', (event) => {
     if (event.data === "vrgame:fullscreen") {
         if (!document.fullscreenElement) {
@@ -223,6 +226,3 @@ window.addEventListener('message', (event) => {
         }
     }
 });
-
-// Dá o pontapé inicial
-iniciarJogo();

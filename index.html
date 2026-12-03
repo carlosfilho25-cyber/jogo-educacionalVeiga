@@ -8,7 +8,31 @@
     <link rel="manifest" href="manifest.json">
 </head>
 <body>
-    <div id="app">
+
+    <!-- TELA 1: TELA INICIAL (MENU) -->
+    <div id="start-screen" class="screen">
+        <h1 style="font-size: 3rem; margin-bottom: 20px;">Bancada Genética</h1>
+        <p style="margin-bottom: 30px;">O jogo de criação de DNA!</p>
+        <button id="btn-play" class="btn-large">▶ JOGAR</button>
+    </div>
+
+    <!-- TELA 2: LIVRO DE INSTRUÇÕES -->
+    <div id="instructions-screen" class="screen hidden">
+        <div class="recipe-book">
+            <h2>📖 Instruções</h2>
+            <p>Bem-vindo à bancada! Aqui você vai montar genes.</p>
+            <ul style="text-align: left; margin: 20px; line-height: 1.5;">
+                <li>Arraste as letras (A, T, C, G) do inventário para os espaços vazios.</li>
+                <li>No celular, você pode clicar na letra para ela ir para o primeiro espaço vazio.</li>
+                <li>Acerte a combinação para criar o gene!</li>
+                <li>Você tem 3 vidas ❤️. Se errar 3 vezes, o jogo acaba.</li>
+            </ul>
+            <button id="btn-start-game" class="btn-large" style="background-color: var(--success);">INICIAR</button>
+        </div>
+    </div>
+
+    <!-- TELA 3: O JOGO EM SI (Começa escondida) -->
+    <div id="app" class="hidden">
         <!-- Cabeçalho -->
         <header id="top-bar">
             <h1>Bancada Genética</h1>
@@ -52,7 +76,7 @@
         <div id="end-screen" class="hidden">
             <h2 id="end-title">Fim de Jogo</h2>
             <p id="end-text"></p>
-            <button id="btn-restart">Jogar Novamente</button>
+            <button id="btn-restart">Voltar ao Menu</button>
         </div>
     </div>
 
