@@ -1,31 +1,16 @@
-/* Cores baseadas na roupa da personagem (Azul Marinho, Azul, Branco e Amarelo) */
+/* Cores exatas da personagem: Azul Claro, Branco e Rosa */
 :root {
-    --primary-blue: #3B82F6; /* O azul vibrante da saia e dos laços */
-    --dark-blue: #1E3A8A; /* O azul escuro das listras e detalhes */
-    --light-blue: #DBEAFE; /* O azul bem clarinho das listras da blusa */
-    --white: #FFFFFF; /* O branco da blusa */
-    --yellow-accent: #FBBF24; /* O amarelo do sino e dos olhos */
+    --light-blue: #8ED5F6; /* Azul claro das listras da blusa */
+    --medium-blue: #4A90E2; /* Azul dos laços e saia */
+    --pink: #F9A8D4; /* Rosa da saia por baixo */
+    --white: #FFFFFF;
     
-    --text-dark: #1E3A8A; /* Texto em azul escuro para combinar */
-    --border-color: #93C5FD;
-    --success: #10B981;
+    --text-dark: #2C3E50; 
+    --success: #22C55E;
     --error: #EF4444;
     
-    --bg-color: #F0F9FF; /* Fundo do site levemente azulado */
+    --bg-color: #FDF2F8; /* Fundo rosa bem clarinho */
     --card-bg: var(--white);
-}
-
-/* Tema Escuro (Mantendo a paleta azul) */
-@media (prefers-color-scheme: dark) {
-    :root {
-        --bg-color: #0F172A; /* Azul da meia-noite */
-        --card-bg: #1E293B; 
-        --text-dark: #F8FAFC; 
-        --white: #1E293B;
-        --primary-blue: #60A5FA; 
-        --light-blue: #334155;
-        --border-color: #3B82F6;
-    }
 }
 
 * {
@@ -33,11 +18,11 @@
     margin: 0;
     padding: 0;
     font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-    transition: background-color 0.3s, color 0.3s;
 }
 
 body {
-    background-color: var(--bg-color);
+    /* Fundo com um degradê suave de rosa para azul claro */
+    background: linear-gradient(135deg, #FDF2F8 0%, #E0F2FE 100%);
     color: var(--text-dark);
     display: flex;
     justify-content: center;
@@ -49,8 +34,7 @@ body {
 .screen {
     position: fixed;
     top: 0; left: 0; right: 0; bottom: 0;
-    background-color: var(--bg-color);
-    color: var(--primary-blue);
+    background: linear-gradient(135deg, #FDF2F8 0%, #E0F2FE 100%);
     display: flex;
     flex-direction: column;
     justify-content: center;
@@ -61,19 +45,23 @@ body {
     overflow-y: auto;
 }
 
+.screen h1 {
+    color: var(--medium-blue);
+    text-shadow: 2px 2px 0px var(--pink); /* Sombra rosa no título */
+}
+
 .recipe-book {
     background-color: var(--white);
-    color: var(--text-dark);
     padding: 24px;
     border-radius: 16px;
     max-width: 400px;
     width: 100%;
-    box-shadow: 0 10px 25px rgba(59, 130, 246, 0.2); 
-    border: 3px solid var(--primary-blue); /* Borda igual o laço */
+    box-shadow: 0 10px 25px rgba(249, 168, 212, 0.4); /* Sombra rosa */
+    border: 4px solid var(--light-blue); /* Borda azul claro */
 }
 
 .recipe-book h2 {
-    color: var(--primary-blue);
+    color: var(--medium-blue);
     margin-bottom: 10px;
 }
 
@@ -81,13 +69,13 @@ body {
     list-style: none;
     text-align: left;
     margin: 15px 0;
-    background-color: var(--light-blue);
+    background-color: #FDF2F8; /* Fundo rosinha */
     padding: 15px;
     border-radius: 8px;
     font-size: 1.1rem;
     line-height: 1.8;
-    border: 2px dashed var(--primary-blue);
-    color: var(--dark-blue);
+    border: 2px dashed var(--pink); /* Borda rosa tracejada */
+    color: var(--text-dark);
 }
 
 #app {
@@ -101,11 +89,16 @@ body {
 
 header {
     text-align: center;
-    background-color: var(--primary-blue);
+    background-color: var(--light-blue); /* Azul claro da blusa */
     color: var(--white);
     padding: 16px;
     border-radius: 16px;
-    box-shadow: 0 4px 10px rgba(59, 130, 246, 0.3);
+    box-shadow: 0 4px 10px rgba(142, 213, 246, 0.5);
+    border: 3px solid var(--white);
+}
+
+header h1 {
+    text-shadow: 2px 2px 0px var(--medium-blue);
 }
 
 #status-container {
@@ -114,21 +107,21 @@ header {
     margin-top: 10px;
     font-weight: bold;
     font-size: 1.1rem;
-    color: var(--yellow-accent); /* Destaque amarelo do sino */
+    color: var(--white);
 }
 
 section {
     background-color: var(--card-bg);
     padding: 16px;
     border-radius: 16px;
-    border: 2px solid var(--border-color);
+    border: 4px solid var(--light-blue);
     box-shadow: 0 4px 6px rgba(0,0,0,0.05);
 }
 
 h2 {
     font-size: 1.2rem;
     margin-bottom: 12px;
-    color: var(--primary-blue);
+    color: var(--medium-blue);
 }
 
 /* DNA */
@@ -139,9 +132,9 @@ h2 {
     flex-wrap: wrap;
     min-height: 70px;
     padding: 10px;
-    background-color: var(--bg-color);
+    background-color: #FDF2F8; /* Fundo rosinha */
     border-radius: 12px;
-    border: 2px dashed var(--primary-blue);
+    border: 2px dashed var(--pink);
 }
 
 .base-box {
@@ -153,9 +146,9 @@ h2 {
     font-size: 1.5rem;
     font-weight: bold;
     border-radius: 12px;
-    border: 2px solid var(--dark-blue);
+    border: 3px solid var(--medium-blue);
     background-color: var(--white);
-    color: var(--dark-blue);
+    color: var(--medium-blue);
     user-select: none;
     box-shadow: 0 3px 0 var(--light-blue); 
 }
@@ -169,9 +162,9 @@ h2 {
 
 .draggable {
     cursor: grab;
-    background-color: var(--primary-blue); 
+    background-color: var(--light-blue); /* Azul claro */
     color: var(--white);
-    border-color: var(--dark-blue);
+    border-color: var(--white);
 }
 
 .draggable:active {
@@ -181,14 +174,14 @@ h2 {
 }
 
 .dropzone {
-    background-color: var(--light-blue);
-    border: 2px dashed var(--primary-blue);
+    background-color: var(--white);
+    border: 3px dashed var(--light-blue);
     box-shadow: none;
 }
 
 .dropzone.hover {
-    background-color: var(--white);
-    border-color: var(--yellow-accent);
+    background-color: var(--pink); /* Fica rosa quando arrasta em cima */
+    border-color: var(--white);
     transform: scale(1.05);
 }
 
@@ -201,23 +194,30 @@ button {
     border: none;
     border-radius: 12px;
     cursor: pointer;
-    background-color: var(--primary-blue);
+    background-color: var(--pink); /* Botões rosa */
     color: var(--white);
     width: 100%;
     margin-top: 16px;
-    box-shadow: 0 4px 0 var(--dark-blue);
+    box-shadow: 0 4px 0 #D883AF; /* Sombra rosa escuro */
     transition: all 0.1s;
+    text-transform: uppercase;
 }
 
 button:active:not(:disabled) {
     transform: translateY(4px);
-    box-shadow: 0 0px 0 var(--dark-blue);
+    box-shadow: 0 0px 0 #D883AF;
 }
 
 .btn-large {
     font-size: 1.5rem;
     padding: 16px;
     max-width: 300px;
+    background-color: var(--light-blue); /* Botão Jogar azul claro */
+    box-shadow: 0 4px 0 var(--medium-blue);
+}
+
+.btn-large:active:not(:disabled) {
+    box-shadow: 0 0px 0 var(--medium-blue);
 }
 
 button:disabled {
@@ -257,7 +257,7 @@ button:disabled {
     border-radius: 16px;
     padding: 24px;
     z-index: 10;
-    border: 3px solid var(--primary-blue);
+    border: 4px solid var(--light-blue);
 }
 
 .hidden {
