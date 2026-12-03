@@ -1,26 +1,30 @@
-/* Cores e Variáveis (Tema Azul e Branco) */
+/* Cores baseadas na roupa da personagem (Azul Marinho, Azul, Branco e Amarelo) */
 :root {
-    --primary-blue: #0056b3;
-    --light-blue: #e6f2ff;
-    --white: #ffffff;
-    --text-dark: #333333;
-    --border-color: #99c2ff;
-    --success: #28a745;
-    --error: #dc3545;
-    --bg-color: var(--white);
-    --card-bg: var(--light-blue);
+    --primary-blue: #3B82F6; /* O azul vibrante da saia e dos laços */
+    --dark-blue: #1E3A8A; /* O azul escuro das listras e detalhes */
+    --light-blue: #DBEAFE; /* O azul bem clarinho das listras da blusa */
+    --white: #FFFFFF; /* O branco da blusa */
+    --yellow-accent: #FBBF24; /* O amarelo do sino e dos olhos */
+    
+    --text-dark: #1E3A8A; /* Texto em azul escuro para combinar */
+    --border-color: #93C5FD;
+    --success: #10B981;
+    --error: #EF4444;
+    
+    --bg-color: #F0F9FF; /* Fundo do site levemente azulado */
+    --card-bg: var(--white);
 }
 
-/* Tema Escuro */
+/* Tema Escuro (Mantendo a paleta azul) */
 @media (prefers-color-scheme: dark) {
     :root {
-        --bg-color: #121212;
-        --card-bg: #1e1e1e;
-        --text-dark: #f1f1f1;
-        --white: #2d2d2d;
-        --primary-blue: #66b2ff;
-        --light-blue: #1a2a3d;
-        --border-color: #0056b3;
+        --bg-color: #0F172A; /* Azul da meia-noite */
+        --card-bg: #1E293B; 
+        --text-dark: #F8FAFC; 
+        --white: #1E293B;
+        --primary-blue: #60A5FA; 
+        --light-blue: #334155;
+        --border-color: #3B82F6;
     }
 }
 
@@ -45,8 +49,8 @@ body {
 .screen {
     position: fixed;
     top: 0; left: 0; right: 0; bottom: 0;
-    background-color: var(--primary-blue);
-    color: var(--white);
+    background-color: var(--bg-color);
+    color: var(--primary-blue);
     display: flex;
     flex-direction: column;
     justify-content: center;
@@ -54,21 +58,36 @@ body {
     padding: 20px;
     text-align: center;
     z-index: 100;
+    overflow-y: auto;
 }
 
 .recipe-book {
     background-color: var(--white);
     color: var(--text-dark);
     padding: 24px;
-    border-radius: 12px;
+    border-radius: 16px;
     max-width: 400px;
     width: 100%;
-    box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+    box-shadow: 0 10px 25px rgba(59, 130, 246, 0.2); 
+    border: 3px solid var(--primary-blue); /* Borda igual o laço */
 }
 
 .recipe-book h2 {
     color: var(--primary-blue);
     margin-bottom: 10px;
+}
+
+.recipe-list {
+    list-style: none;
+    text-align: left;
+    margin: 15px 0;
+    background-color: var(--light-blue);
+    padding: 15px;
+    border-radius: 8px;
+    font-size: 1.1rem;
+    line-height: 1.8;
+    border: 2px dashed var(--primary-blue);
+    color: var(--dark-blue);
 }
 
 #app {
@@ -85,7 +104,8 @@ header {
     background-color: var(--primary-blue);
     color: var(--white);
     padding: 16px;
-    border-radius: 12px;
+    border-radius: 16px;
+    box-shadow: 0 4px 10px rgba(59, 130, 246, 0.3);
 }
 
 #status-container {
@@ -94,13 +114,15 @@ header {
     margin-top: 10px;
     font-weight: bold;
     font-size: 1.1rem;
+    color: var(--yellow-accent); /* Destaque amarelo do sino */
 }
 
 section {
     background-color: var(--card-bg);
     padding: 16px;
-    border-radius: 12px;
+    border-radius: 16px;
     border: 2px solid var(--border-color);
+    box-shadow: 0 4px 6px rgba(0,0,0,0.05);
 }
 
 h2 {
@@ -115,11 +137,11 @@ h2 {
     gap: 8px;
     justify-content: center;
     flex-wrap: wrap;
-    min-height: 60px;
+    min-height: 70px;
     padding: 10px;
-    background-color: var(--white);
-    border-radius: 8px;
-    border: 1px dashed var(--border-color);
+    background-color: var(--bg-color);
+    border-radius: 12px;
+    border: 2px dashed var(--primary-blue);
 }
 
 .base-box {
@@ -130,11 +152,12 @@ h2 {
     align-items: center;
     font-size: 1.5rem;
     font-weight: bold;
-    border-radius: 8px;
-    border: 2px solid var(--primary-blue);
+    border-radius: 12px;
+    border: 2px solid var(--dark-blue);
     background-color: var(--white);
-    color: var(--text-dark);
+    color: var(--dark-blue);
     user-select: none;
+    box-shadow: 0 3px 0 var(--light-blue); 
 }
 
 .inventory-grid {
@@ -146,20 +169,26 @@ h2 {
 
 .draggable {
     cursor: grab;
-    background-color: var(--light-blue);
+    background-color: var(--primary-blue); 
+    color: var(--white);
+    border-color: var(--dark-blue);
 }
 
 .draggable:active {
     cursor: grabbing;
+    transform: translateY(3px);
+    box-shadow: none;
 }
 
 .dropzone {
-    background-color: var(--bg-color);
+    background-color: var(--light-blue);
     border: 2px dashed var(--primary-blue);
+    box-shadow: none;
 }
 
 .dropzone.hover {
-    background-color: var(--light-blue);
+    background-color: var(--white);
+    border-color: var(--yellow-accent);
     transform: scale(1.05);
 }
 
@@ -170,12 +199,19 @@ button {
     font-size: 1rem;
     font-weight: bold;
     border: none;
-    border-radius: 8px;
+    border-radius: 12px;
     cursor: pointer;
     background-color: var(--primary-blue);
     color: var(--white);
     width: 100%;
     margin-top: 16px;
+    box-shadow: 0 4px 0 var(--dark-blue);
+    transition: all 0.1s;
+}
+
+button:active:not(:disabled) {
+    transform: translateY(4px);
+    box-shadow: 0 0px 0 var(--dark-blue);
 }
 
 .btn-large {
@@ -185,9 +221,10 @@ button {
 }
 
 button:disabled {
-    background-color: #ccc;
+    background-color: #CBD5E1;
+    box-shadow: 0 4px 0 #94A3B8;
     cursor: not-allowed;
-    color: #666;
+    color: #64748B;
 }
 
 /* Feedback */
@@ -197,7 +234,7 @@ button:disabled {
     left: 50%;
     transform: translateX(-50%);
     padding: 12px 24px;
-    border-radius: 8px;
+    border-radius: 12px;
     font-weight: bold;
     color: var(--white);
     z-index: 100;
@@ -211,15 +248,16 @@ button:disabled {
 #end-screen {
     position: absolute;
     top: 0; left: 0; right: 0; bottom: 0;
-    background-color: var(--bg-color);
+    background-color: var(--card-bg);
     display: flex;
     flex-direction: column;
     justify-content: center;
     align-items: center;
     text-align: center;
-    border-radius: 12px;
+    border-radius: 16px;
     padding: 24px;
     z-index: 10;
+    border: 3px solid var(--primary-blue);
 }
 
 .hidden {
