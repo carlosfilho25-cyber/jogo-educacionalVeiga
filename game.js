@@ -293,4 +293,179 @@ function renderizarBancada(marcas) {
         if (base) {
             slot.textContent = base;
             slot.classList.add(`base-${base}`);
-            if (marcas && marcas[index])
+            if (marcas && marcas[index]) {
+                slot.classList.add(marcas[index]);
+            }
+            slot.title = 'Clique para remover';
+            slot.addEventListener('click', () => removerBase(index));
+        } else {
+            slot.classList.add('dropzone');
+            slot.addEventListener('dragover', (e) => {
+                e.preventDefault();
+                slot.classList.add('hover');
+            });
+            slot.addEventListener('dragleave', () => slot.classList.remove('hover'));
+            slot.addEventListener('drop', (e) => {
+                e.preventDefault();
+                slot.classList.remove('hover');
+                const baseArrastada = e.dataTransfer.getData('text/plain');
+                if (['A', 'T', 'C', 'G'].includes(baseArrastada) && !bloqueado && jogoAtivo) {
+                    sequenciaJogador[index] = baseArrastada;
+                    renderizarBancada();
+                }
+            });
+        }
+        elJogadorDNA.appendChild(slot);
+    });
+
+    const preenchido = sequenciaJogador.length > 0 && !sequenciaJogador.includes(null);
+    btnValidar.disabled = !preenchido || bloqueado;
+}
+
+function colocarBase(base) {
+    if (!jogoAtivo || bloqueado) return;
+    const vazio = sequenciaJogador.indexOf(null);
+    if (vazio === -1) return;
+    sequenciaJogador[vazio] = base;
+    renderizarBancada();
+}
+
+function removerBase(index) {
+    if (!jogoAtivo || bloqueado) return;
+    sequenciaJogador[index] = null;
+    renderizarBancada();
+}
+
+// Inventário: arrastar, clicar ou usar o teclado
+document.querySelectorAll('#inventory .draggable').forEach((item) => {
+    item.addEventListener('dragstart', (e) => {
+        e.dataTransfer.setData('text/plain', item.dataset.base);
+        e.dataTransfer.effectAllowed = 'copy';
+    });
+    item.addEventListener('click', () => colocarBase(item.dataset.base));
+    item.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            e.stopPropagation();
+            colocarBase(item.dataset.base);
+        }
+    });
+});
+
+// Atalhos: A T C G adicionam, Backspace remove, Enter valida, Esc fecha o livro
+document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && !elBook.classList.contains('hidden') && livroOrigem === 'jogo') {
+        fecharLivro();
+        return;
+    }
+    if (!jogoAtivo || bloqueado) return;
+    if (!elBook.classList.contains('hidden') || !elEndScreen.classList.contains('hidden')) return;
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+
+    const tecla = e.key.toUpperCase();
+    if (e.key.length === 1 && 'ATCG'.includes(tecla)) {
+        colocarBase(tecla);
+    } else if (e.key === 'Backspace') {
+        for (let i = sequenciaJogador.length - 1; i >= 0; i--) {
+            if (sequenciaJogador[i]) { removerBase(i); break; }
+        }
+    } else if (e.key === 'Enter' && !btnValidar.disabled && !e.target.closest('button')) {
+        validar();
+    }
+});
+
+function atualizarStatus() {
+    elVidas.textContent = `Vidas: ${'❤️'.repeat(vidas)}${'🖤'.repeat(VIDAS_INICIAIS - vidas)}`;
+    elProgresso.textContent = `Receitas: ${posicao} / ${totalReceitas}`;
+    elBarra.style.width = `${(posicao / totalReceitas) * 100}%`;
+}
+
+function mostrarFeedback(texto, tipo) {
+    elFeedback.textContent = texto;
+    elFeedback.className = tipo === 'sucesso' ? 'feedback-success' : 'feedback-error';
+    clearTimeout(timerFeedback);
+    timerFeedback = setTimeout(() => { elFeedback.className = 'hidden'; }, 2000);
+}
+
+// =========================================
+// VALIDAÇÃO
+// =========================================
+btnValidar.addEventListener('click', validar);
+
+function validar() {
+    if (bloqueado || !jogoAtivo || sequenciaJogador.includes(null)) return;
+
+    const receita = receitaDaVez();
+    bloqueado = true; // evita clicar duas vezes e contar em dobro
+    btnValidar.disabled = true;
+
+    const marcas = sequenciaJogador.map((base, i) => (base === receita.alvo[i] ? 'certo' : 'errado'));
+    const acertou = marcas.every((m) => m === 'certo');
+
+    renderizarBancada(marcas);
+
+    if (acertou) {
+        posicao++;
+        atualizarStatus();
+        mostrarFeedback('DNA Perfeito! Você criou o gene.', 'sucesso');
+        mascoteReagir('feliz', sortear(FALAS.acerto));
+        agendar(carregarReceita, 1500);
+    } else {
+        vidas--;
+        atualizarStatus();
+        elJogadorDNA.classList.add('erro-shake');
+        mostrarFeedback('Errado! O DNA não combina.', 'erro');
+        mascoteReagir('triste', sortear(FALAS.erro));
+
+        if (vidas <= 0) {
+            agendar(() => finalizarJogo(false), 1500);
+        } else {
+            agendar(() => {
+                sequenciaJogador = Array(receita.alvo.length).fill(null);
+                elJogadorDNA.classList.remove('erro-shake');
+                bloqueado = false;
+                renderizarBancada();
+            }, 1200);
+        }
+    }
+}
+
+// =========================================
+// FIM DE JOGO
+// =========================================
+function finalizarJogo(vitoria) {
+    jogoAtivo = false;
+    bloqueado = true;
+    mostrarTela('fim');
+    elEndScreen.classList.remove('hidden');
+
+    const tempoTotal = Date.now() - tempoInicio;
+
+    if (vitoria) {
+        elEndTitle.textContent = 'Parabéns! 🎉';
+        elEndTitle.style.color = 'var(--success)';
+        elEndText.textContent = `Você montou todos os DNAs e completou a Bancada Genética! Tempo: ${formatarTempo(tempoTotal)}.`;
+        mascoteReagir('feliz', FALAS.vitoria);
+    } else {
+        elEndTitle.textContent = 'Fim de Jogo';
+        elEndTitle.style.color = 'var(--error)';
+        elEndText.textContent = `Você ficou sem vidas e acertou ${posicao} de ${totalReceitas} receitas. Tente novamente!`;
+        mascoteReagir('triste', FALAS.derrota);
+    }
+
+    enviarMensagemPortal({
+        type: 'vrgame:finish',
+        score: vitoria ? totalReceitas : posicao,
+        maxScore: totalReceitas,
+        timeMs: tempoTotal,
+        detail: { jogo: 'bancada-genetica' }
+    });
+}
+
+// =========================================
+// INÍCIO
+// =========================================
+construirLivro();
+irParaPagina(0);
+mostrarTela('menu');
+setTimeout(() => falar(sortear(FALAS.menu)), 700);a
