@@ -6,10 +6,10 @@
   "discipline": "Ciências",
   "grades": ["9º Ano"],
   "tags": ["genética", "dna", "ciências", "craft"],
-  "description": "Um jogo estilo bancada de criação onde o jogador arrasta as bases nitrogenadas (A, T, C, G) para montar fitas de DNA e criar genes.",
-  "instructions": "Arraste as letras do inventário para a bancada e clique em Validar DNA. Você tem 3 vidas.",
+  "description": "Um jogo estilo bancada de criação onde o jogador estuda um livro de receitas e depois monta fitas de DNA com as bases nitrogenadas (A, T, C, G) para criar genes.",
+  "instructions": "Estude o livro de receitas, depois arraste as letras para a bancada e clique em Validar DNA. Você tem 3 vidas.",
   "duration": 180,
-  "version": "1.0.0",
+  "version": "1.1.0",
   "entry": "index.html",
   "cover": "cover.svg",
   "createdAt": "2024-05-20"

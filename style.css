@@ -1,16 +1,22 @@
-/* Cores exatas da personagem: Azul Claro, Branco e Rosa */
+/* Cores do tema: azul claro, branco e rosa */
 :root {
-    --light-blue: #8ED5F6; /* Azul claro das listras da blusa */
-    --medium-blue: #4A90E2; /* Azul dos laços e saia */
-    --pink: #F9A8D4; /* Rosa da saia por baixo */
+    --light-blue: #8ED5F6;
+    --medium-blue: #4A90E2;
+    --pink: #F9A8D4;
     --white: #FFFFFF;
-    
-    --text-dark: #2C3E50; 
+
+    --text-dark: #2C3E50;
     --success: #22C55E;
     --error: #EF4444;
-    
-    --bg-color: #FDF2F8; /* Fundo rosa bem clarinho */
+
+    --bg-color: #FDF2F8;
     --card-bg: var(--white);
+
+    /* cores das bases */
+    --base-a: #F9A8D4;
+    --base-t: #8ED5F6;
+    --base-c: #FDE68A;
+    --base-g: #A7F3D0;
 }
 
 * {
@@ -21,8 +27,8 @@
 }
 
 body {
-    /* Fundo com um degradê suave de rosa para azul claro */
     background: linear-gradient(135deg, #FDF2F8 0%, #E0F2FE 100%);
+    background-attachment: fixed;
     color: var(--text-dark);
     display: flex;
     justify-content: center;
@@ -30,10 +36,10 @@ body {
     padding: 16px;
 }
 
-/* Telas (Menu e Instruções) */
+/* ===== Telas (menu, instruções, livro) ===== */
 .screen {
     position: fixed;
-    top: 0; left: 0; right: 0; bottom: 0;
+    inset: 0;
     background: linear-gradient(135deg, #FDF2F8 0%, #E0F2FE 100%);
     display: flex;
     flex-direction: column;
@@ -47,35 +53,26 @@ body {
 
 .screen h1 {
     color: var(--medium-blue);
-    text-shadow: 2px 2px 0px var(--pink); /* Sombra rosa no título */
+    text-shadow: 2px 2px 0px var(--pink);
 }
 
-.recipe-book {
+.titulo-menu { font-size: 3rem; margin-bottom: 14px; }
+.subtitulo-menu { margin-bottom: 28px; font-size: 1.1rem; }
+
+.info-box {
     background-color: var(--white);
     padding: 24px;
     border-radius: 16px;
-    max-width: 400px;
+    max-width: 440px;
     width: 100%;
-    box-shadow: 0 10px 25px rgba(249, 168, 212, 0.4); /* Sombra rosa */
-    border: 4px solid var(--light-blue); /* Borda azul claro */
+    box-shadow: 0 10px 25px rgba(249, 168, 212, 0.4);
+    border: 4px solid var(--light-blue);
 }
-
-.recipe-book h2 {
-    color: var(--medium-blue);
-    margin-bottom: 10px;
-}
-
-.recipe-list {
-    list-style: none;
+.info-box h2 { color: var(--medium-blue); margin-bottom: 10px; }
+.info-lista {
     text-align: left;
-    margin: 15px 0;
-    background-color: #FDF2F8; /* Fundo rosinha */
-    padding: 15px;
-    border-radius: 8px;
-    font-size: 1.1rem;
-    line-height: 1.8;
-    border: 2px dashed var(--pink); /* Borda rosa tracejada */
-    color: var(--text-dark);
+    margin: 16px 0 16px 20px;
+    line-height: 1.6;
 }
 
 #app {
@@ -85,21 +82,19 @@ body {
     flex-direction: column;
     gap: 20px;
     position: relative;
+    padding-bottom: 360px; /* espaço para o mascote não cobrir o inventário */
 }
 
 header {
     text-align: center;
-    background-color: var(--light-blue); /* Azul claro da blusa */
+    background-color: var(--light-blue);
     color: var(--white);
     padding: 16px;
     border-radius: 16px;
     box-shadow: 0 4px 10px rgba(142, 213, 246, 0.5);
     border: 3px solid var(--white);
 }
-
-header h1 {
-    text-shadow: 2px 2px 0px var(--medium-blue);
-}
+header h1 { text-shadow: 2px 2px 0px var(--medium-blue); }
 
 #status-container {
     display: flex;
@@ -108,6 +103,21 @@ header h1 {
     font-weight: bold;
     font-size: 1.1rem;
     color: var(--white);
+}
+
+.barra {
+    height: 10px;
+    margin-top: 10px;
+    background: rgba(255, 255, 255, 0.5);
+    border-radius: 999px;
+    overflow: hidden;
+}
+.barra-preenchida {
+    height: 100%;
+    width: 0%;
+    background: var(--pink);
+    border-radius: 999px;
+    transition: width 0.5s ease;
 }
 
 section {
@@ -124,7 +134,18 @@ h2 {
     color: var(--medium-blue);
 }
 
-/* DNA */
+/* ===== Gene da vez ===== */
+.gene-card {
+    background-color: #FDF2F8;
+    border: 2px dashed var(--pink);
+    border-radius: 12px;
+    padding: 14px;
+    text-align: center;
+}
+.gene-name { font-size: 1.5rem; font-weight: bold; color: var(--medium-blue); }
+.gene-hint { margin-top: 4px; font-size: 0.9rem; color: #7b8794; }
+
+/* ===== DNA ===== */
 .dna-strand {
     display: flex;
     gap: 8px;
@@ -132,7 +153,7 @@ h2 {
     flex-wrap: wrap;
     min-height: 70px;
     padding: 10px;
-    background-color: #FDF2F8; /* Fundo rosinha */
+    background-color: #FDF2F8;
     border-radius: 12px;
     border: 2px dashed var(--pink);
 }
@@ -148,10 +169,16 @@ h2 {
     border-radius: 12px;
     border: 3px solid var(--medium-blue);
     background-color: var(--white);
-    color: var(--medium-blue);
+    color: var(--text-dark);
     user-select: none;
-    box-shadow: 0 3px 0 var(--light-blue); 
+    box-shadow: 0 3px 0 var(--light-blue);
+    transition: transform 0.1s;
 }
+
+.base-A { background-color: var(--base-a); }
+.base-T { background-color: var(--base-t); }
+.base-C { background-color: var(--base-c); }
+.base-G { background-color: var(--base-g); }
 
 .inventory-grid {
     display: flex;
@@ -160,13 +187,8 @@ h2 {
     flex-wrap: wrap;
 }
 
-.draggable {
-    cursor: grab;
-    background-color: var(--light-blue); /* Azul claro */
-    color: var(--white);
-    border-color: var(--white);
-}
-
+.draggable { cursor: grab; }
+.draggable:hover { transform: translateY(-3px); }
 .draggable:active {
     cursor: grabbing;
     transform: translateY(3px);
@@ -178,14 +200,26 @@ h2 {
     border: 3px dashed var(--light-blue);
     box-shadow: none;
 }
-
 .dropzone.hover {
-    background-color: var(--pink); /* Fica rosa quando arrasta em cima */
+    background-color: var(--pink);
     border-color: var(--white);
     transform: scale(1.05);
 }
 
-/* Botões */
+/* feedback nas casas depois de validar */
+.base-box.certo  { border-color: var(--success); box-shadow: 0 3px 0 var(--success); }
+.base-box.errado { border-color: var(--error);   box-shadow: 0 3px 0 var(--error); }
+
+.erro-shake { animation: tremer 0.5s; }
+@keyframes tremer {
+    0%, 100% { transform: translateX(0); }
+    20% { transform: translateX(-8px); }
+    40% { transform: translateX(8px); }
+    60% { transform: translateX(-6px); }
+    80% { transform: translateX(6px); }
+}
+
+/* ===== Botões ===== */
 button {
     min-height: 44px;
     padding: 10px 20px;
@@ -194,30 +228,44 @@ button {
     border: none;
     border-radius: 12px;
     cursor: pointer;
-    background-color: var(--pink); /* Botões rosa */
+    background-color: var(--pink);
     color: var(--white);
     width: 100%;
     margin-top: 16px;
-    box-shadow: 0 4px 0 #D883AF; /* Sombra rosa escuro */
+    box-shadow: 0 4px 0 #D883AF;
     transition: all 0.1s;
     text-transform: uppercase;
 }
-
 button:active:not(:disabled) {
     transform: translateY(4px);
-    box-shadow: 0 0px 0 #D883AF;
+    box-shadow: 0 0 0 #D883AF;
 }
 
 .btn-large {
-    font-size: 1.5rem;
+    font-size: 1.4rem;
     padding: 16px;
     max-width: 300px;
-    background-color: var(--light-blue); /* Botão Jogar azul claro */
+    background-color: var(--light-blue);
     box-shadow: 0 4px 0 var(--medium-blue);
 }
+.btn-large:active:not(:disabled) { box-shadow: 0 0 0 var(--medium-blue); }
 
-.btn-large:active:not(:disabled) {
-    box-shadow: 0 0px 0 var(--medium-blue);
+.btn-verde { background-color: var(--success); box-shadow: 0 4px 0 #15803D; }
+.btn-verde:active:not(:disabled) { box-shadow: 0 0 0 #15803D; }
+
+.btn-secundario {
+    background-color: var(--white);
+    color: var(--medium-blue);
+    border: 3px solid var(--light-blue);
+    box-shadow: 0 4px 0 var(--light-blue);
+    font-size: 0.9rem;
+}
+
+.btn-pequeno {
+    width: auto;
+    margin-top: 0;
+    font-size: 0.9rem;
+    padding: 8px 16px;
 }
 
 button:disabled {
@@ -227,7 +275,13 @@ button:disabled {
     color: #64748B;
 }
 
-/* Feedback */
+button:focus-visible,
+.draggable:focus-visible {
+    outline: 3px solid var(--medium-blue);
+    outline-offset: 2px;
+}
+
+/* ===== Feedback ===== */
 #feedback-message {
     position: fixed;
     top: 20px;
@@ -237,17 +291,21 @@ button:disabled {
     border-radius: 12px;
     font-weight: bold;
     color: var(--white);
-    z-index: 100;
+    z-index: 200;
     text-align: center;
     box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+    animation: surgir 0.25s ease;
 }
-
+@keyframes surgir {
+    from { opacity: 0; transform: translateX(-50%) translateY(-10px); }
+    to   { opacity: 1; transform: translateX(-50%) translateY(0); }
+}
 .feedback-success { background-color: var(--success); }
 .feedback-error { background-color: var(--error); }
 
 #end-screen {
     position: absolute;
-    top: 0; left: 0; right: 0; bottom: 0;
+    inset: 0;
     background-color: var(--card-bg);
     display: flex;
     flex-direction: column;
@@ -258,8 +316,205 @@ button:disabled {
     padding: 24px;
     z-index: 10;
     border: 4px solid var(--light-blue);
+    min-height: 320px;
+}
+#end-text { margin: 8px 0 8px; line-height: 1.5; }
+#end-screen button { max-width: 300px; }
+
+.hidden { display: none !important; }
+
+/* ===== LIVRO DE RECEITAS ===== */
+.book-title { font-size: 2rem; color: var(--medium-blue); text-shadow: 2px 2px 0 var(--pink); margin-bottom: 4px; }
+.book-sub { margin-bottom: 16px; }
+
+.book {
+    position: relative;
+    display: flex;
+    width: 100%;
+    max-width: 860px;
+    background: #FFFDF7;
+    border: 6px solid var(--medium-blue);
+    border-radius: 18px;
+    box-shadow: 0 14px 30px rgba(74, 144, 226, 0.25), inset 0 0 0 4px var(--white);
+    text-align: left;
+    overflow: hidden;
+}
+/* lombada do livro */
+.book::before {
+    content: "";
+    position: absolute;
+    top: 0; bottom: 0; left: 50%;
+    width: 26px;
+    transform: translateX(-50%);
+    background: linear-gradient(90deg, rgba(74,144,226,0), rgba(74,144,226,0.22), rgba(74,144,226,0));
+    pointer-events: none;
+}
+.book-pages { display: flex; width: 100%; }
+.page { flex: 1; padding: 18px 22px; }
+.page h3 { color: var(--medium-blue); margin-bottom: 12px; font-size: 1.05rem; }
+
+.recipe-card {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 10px;
+    margin-bottom: 10px;
+    background: var(--white);
+    border: 2px dashed var(--pink);
+    border-radius: 12px;
+}
+.recipe-num {
+    flex: none;
+    width: 28px; height: 28px;
+    display: grid; place-items: center;
+    border-radius: 50%;
+    background: var(--medium-blue);
+    color: var(--white);
+    font-weight: bold;
+    font-size: 0.9rem;
+}
+.recipe-name { flex: 1; font-weight: 700; }
+.recipe-bases { display: flex; gap: 5px; }
+.mini-base {
+    width: 30px; height: 30px;
+    display: grid; place-items: center;
+    border-radius: 8px;
+    border: 2px solid var(--medium-blue);
+    font-weight: bold;
+    font-size: 0.95rem;
 }
 
-.hidden {
-    display: none !important;
+.book-nav {
+    display: none;
+    align-items: center;
+    gap: 14px;
+    margin-top: 14px;
+    font-weight: bold;
+    color: var(--medium-blue);
+}
+.book-tip { margin: 14px 0 0; font-size: 0.95rem; }
+#btn-book-ok { margin-top: 14px; }
+
+@keyframes virar {
+    from { opacity: 0; transform: perspective(700px) rotateY(-70deg); transform-origin: left center; }
+    to   { opacity: 1; transform: perspective(700px) rotateY(0); transform-origin: left center; }
+}
+
+/* ===== MASCOTE ANIMADO ===== */
+.mascote {
+    position: fixed;
+    right: 10px;
+    bottom: 0;
+    width: 190px;
+    z-index: 150;
+    pointer-events: none; /* nunca bloqueia cliques */
+    user-select: none;
+    transition: width 0.4s ease;
+}
+body[data-tela="menu"] .mascote { width: 260px; }
+
+.mascote-img {
+    display: block;
+    width: 100%;
+    height: auto;
+    transform-origin: bottom center;
+    animation: flutuar 3.2s ease-in-out infinite;
+    filter: drop-shadow(0 6px 10px rgba(74, 144, 226, 0.35));
+}
+
+@keyframes flutuar {
+    0%, 100% { transform: translateY(0) rotate(-1.5deg) scale(1); }
+    50%      { transform: translateY(-10px) rotate(1.5deg) scale(1.015); }
+}
+
+/* comemorando */
+.mascote.feliz .mascote-img { animation: pular 0.9s ease-out 1; }
+@keyframes pular {
+    0%   { transform: translateY(0) scale(1, 1); }
+    20%  { transform: translateY(0) scale(1.05, 0.93); }
+    50%  { transform: translateY(-40px) scale(0.98, 1.05); }
+    75%  { transform: translateY(0) scale(1.04, 0.95); }
+    100% { transform: translateY(0) scale(1, 1); }
+}
+.mascote.feliz::before,
+.mascote.feliz::after {
+    position: absolute;
+    top: 8%;
+    font-size: 2rem;
+    animation: subir 1s ease-out forwards;
+}
+.mascote.feliz::before { content: "✨"; left: 4%; }
+.mascote.feliz::after  { content: "💖"; right: 4%; animation-delay: 0.15s; }
+@keyframes subir {
+    from { opacity: 1; transform: translateY(0) scale(0.8); }
+    to   { opacity: 0; transform: translateY(-50px) scale(1.3); }
+}
+
+/* errou */
+.mascote.triste .mascote-img { animation: tremerMascote 0.6s ease 1; filter: saturate(0.7) drop-shadow(0 6px 10px rgba(74,144,226,0.35)); }
+@keyframes tremerMascote {
+    0%, 100% { transform: translateX(0) rotate(0); }
+    20% { transform: translateX(-8px) rotate(-3deg); }
+    40% { transform: translateX(8px) rotate(3deg); }
+    60% { transform: translateX(-6px) rotate(-2deg); }
+    80% { transform: translateX(6px) rotate(2deg); }
+}
+
+/* balão de fala */
+.mascote-fala {
+    position: absolute;
+    right: 6px;
+    bottom: calc(100% - 14px);
+    max-width: 230px;
+    padding: 8px 14px;
+    background: var(--white);
+    border: 3px solid var(--light-blue);
+    border-radius: 16px;
+    color: var(--medium-blue);
+    font-weight: bold;
+    font-size: 0.95rem;
+    text-align: center;
+    box-shadow: 0 4px 10px rgba(74, 144, 226, 0.2);
+    opacity: 0;
+    transform: translateY(8px) scale(0.9);
+    transition: opacity 0.25s, transform 0.25s;
+}
+.mascote-fala.visivel { opacity: 1; transform: translateY(0) scale(1); }
+.mascote-fala::after {
+    content: "";
+    position: absolute;
+    bottom: -12px;
+    right: 34px;
+    border: 8px solid transparent;
+    border-top: 10px solid var(--light-blue);
+}
+
+/* ===== RESPONSIVO ===== */
+@media (min-width: 1250px) {
+    #app { padding-bottom: 20px; } /* o mascote fica na lateral livre */
+}
+
+@media (max-width: 700px) {
+    .titulo-menu { font-size: 2.2rem; }
+    .screen { padding-bottom: 230px; justify-content: flex-start; padding-top: 24px; }
+    #start-screen { justify-content: center; }
+
+    .mascote { width: 110px; right: 6px; }
+    body[data-tela="menu"] .mascote { width: 150px; }
+    .mascote-fala { font-size: 0.8rem; max-width: 170px; padding: 6px 10px; }
+    #app { padding-bottom: 210px; }
+
+    /* livro: uma página por vez */
+    .book::before { display: none; }
+    .book-pages { display: block; }
+    .page { display: none; }
+    .page.ativa { display: block; animation: virar 0.45s ease; }
+    .book-nav { display: flex; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        animation: none !important;
+        transition: none !important;
+    }
 }

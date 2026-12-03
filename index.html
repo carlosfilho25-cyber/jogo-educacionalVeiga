@@ -3,81 +3,107 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#8ED5F6">
     <title>Bancada Genética</title>
     <link rel="stylesheet" href="style.css">
     <link rel="manifest" href="manifest.json">
 </head>
-<body>
+<body data-tela="menu">
 
-    <!-- TELA 1: TELA INICIAL (MENU) -->
+    <!-- TELA 1: MENU -->
     <div id="start-screen" class="screen">
-        <h1 style="font-size: 3rem; margin-bottom: 20px;">Bancada Genética</h1>
-        <p style="margin-bottom: 30px;">O jogo de criação de DNA!</p>
+        <h1 class="titulo-menu">🧬 Bancada Genética</h1>
+        <p class="subtitulo-menu">O jogo de criação de DNA!</p>
         <button id="btn-play" class="btn-large">▶ JOGAR</button>
     </div>
 
-    <!-- TELA 2: LIVRO DE INSTRUÇÕES -->
+    <!-- TELA 2: INSTRUÇÕES -->
     <div id="instructions-screen" class="screen hidden">
-        <div class="recipe-book">
-            <h2>📖 Instruções</h2>
+        <div class="info-box">
+            <h2>📖 Como jogar</h2>
             <p>Bem-vindo à bancada! Aqui você vai montar genes.</p>
-            <ul style="text-align: left; margin: 20px; line-height: 1.5;">
-                <li>Arraste as letras (A, T, C, G) do inventário para os espaços vazios.</li>
-                <li>No celular, você pode clicar na letra para ela ir para o primeiro espaço vazio.</li>
-                <li>Acerte a combinação para criar o gene!</li>
+            <ul class="info-lista">
+                <li>Antes de começar, você vai estudar o <strong>livro de receitas</strong> com todos os genes.</li>
+                <li>Durante o jogo aparece só o <strong>nome do gene</strong>. Lembre da receita!</li>
+                <li>Arraste as letras (A, T, C, G) para os espaços, ou clique nelas. No teclado, use as teclas A, T, C e G.</li>
                 <li>Você tem 3 vidas ❤️. Se errar 3 vezes, o jogo acaba.</li>
             </ul>
-            <button id="btn-start-game" class="btn-large" style="background-color: var(--success);">INICIAR</button>
+            <button id="btn-start-game" class="btn-large btn-verde">VER O LIVRO 📖</button>
         </div>
     </div>
 
-    <!-- TELA 3: O JOGO EM SI (Começa escondida) -->
+    <!-- TELA 3: LIVRO DE RECEITAS (aparece antes de jogar) -->
+    <div id="book-screen" class="screen hidden" role="dialog" aria-labelledby="book-title">
+        <h2 id="book-title" class="book-title">📖 Livro de Receitas</h2>
+        <p class="book-sub">Decore as sequências! Durante o jogo só aparece o nome do gene.</p>
+
+        <div class="book" id="book">
+            <div id="book-pages" class="book-pages"></div>
+        </div>
+
+        <div class="book-nav">
+            <button id="btn-prev-page" class="btn-pequeno">‹ Anterior</button>
+            <span id="book-indicator">Página 1 de 2</span>
+            <button id="btn-next-page" class="btn-pequeno">Próxima ›</button>
+        </div>
+
+        <p class="book-tip">💡 Dica: na natureza, A pareia com T e C pareia com G.</p>
+        <button id="btn-book-ok" class="btn-large btn-verde">Já decorei! Jogar</button>
+    </div>
+
+    <!-- TELA 4: O JOGO -->
     <div id="app" class="hidden">
-        <!-- Cabeçalho -->
         <header id="top-bar">
             <h1>Bancada Genética</h1>
             <div id="status-container">
                 <span id="lives">Vidas: ❤️❤️❤️</span>
                 <span id="progress">Receitas: 0 / 8</span>
             </div>
+            <div class="barra"><div id="progress-bar" class="barra-preenchida"></div></div>
         </header>
 
-        <!-- Área Principal -->
         <main>
-            <!-- Receita Alvo -->
-            <section id="target-area">
-                <h2>Receita de DNA:</h2>
-                <div id="target-dna" class="dna-strand"></div>
+            <!-- Só o nome do gene: a receita está no livro -->
+            <section id="gene-area">
+                <h2>Gene da vez:</h2>
+                <div class="gene-card">
+                    <div id="gene-name" class="gene-name"></div>
+                    <div id="gene-hint" class="gene-hint"></div>
+                </div>
+                <button id="btn-open-book" class="btn-secundario">📖 Consultar livro</button>
             </section>
 
-            <!-- Bancada de Criação -->
             <section id="crafting-area">
                 <h2>Sua Bancada:</h2>
                 <div id="player-dna" class="dna-strand"></div>
                 <button id="btn-validate" disabled>Validar DNA</button>
             </section>
 
-            <!-- Inventário -->
             <section id="inventory-area">
                 <h2>Bases Nitrogenadas:</h2>
                 <div id="inventory" class="inventory-grid">
-                    <div class="base-box draggable" draggable="true" data-base="A">A</div>
-                    <div class="base-box draggable" draggable="true" data-base="T">T</div>
-                    <div class="base-box draggable" draggable="true" data-base="C">C</div>
-                    <div class="base-box draggable" draggable="true" data-base="G">G</div>
+                    <div class="base-box base-A draggable" draggable="true" data-base="A" tabindex="0" role="button" aria-label="Base A">A</div>
+                    <div class="base-box base-T draggable" draggable="true" data-base="T" tabindex="0" role="button" aria-label="Base T">T</div>
+                    <div class="base-box base-C draggable" draggable="true" data-base="C" tabindex="0" role="button" aria-label="Base C">C</div>
+                    <div class="base-box base-G draggable" draggable="true" data-base="G" tabindex="0" role="button" aria-label="Base G">G</div>
                 </div>
             </section>
         </main>
 
-        <!-- Mensagens de Feedback -->
-        <div id="feedback-message" class="hidden"></div>
+        <div id="feedback-message" class="hidden" role="status" aria-live="polite"></div>
 
-        <!-- Tela de Fim de Jogo -->
         <div id="end-screen" class="hidden">
             <h2 id="end-title">Fim de Jogo</h2>
             <p id="end-text"></p>
-            <button id="btn-restart">Voltar ao Menu</button>
+            <button id="btn-again" class="btn-large btn-verde">Jogar de novo</button>
+            <button id="btn-restart" class="btn-secundario">Voltar ao Menu</button>
         </div>
+    </div>
+
+    <!-- MASCOTE ANIMADO (fica sobre todas as telas, sem bloquear cliques) -->
+    <div id="mascote" class="mascote" aria-hidden="true">
+        <div id="mascote-fala" class="mascote-fala"></div>
+        <img src="mascote.png" alt="" class="mascote-img" draggable="false">
     </div>
 
     <script src="game.js"></script>

@@ -1,11 +1,11 @@
-// Variáveis principais
-const totalReceitas = 8;
-let receitaAtual = 0;
-let vidas = 3;
-let sequenciaJogador = [];
-let tempoInicio = Date.now();
+// =========================================
+// CONFIGURAÇÕES
+// =========================================
+const VIDAS_INICIAIS = 3;
+const RECEITAS_POR_PAGINA = 4;
+const PERMITIR_CONSULTAR_LIVRO = true; // false = o jogador não pode abrir o livro durante o jogo
 
-// Receitas
+// Receitas (o livro é montado automaticamente a partir desta lista)
 const receitas = [
     { alvo: ['A', 'T', 'C', 'G'], nome: 'Olho Azul' },
     { alvo: ['T', 'A', 'G', 'C'], nome: 'Cabelo Liso' },
@@ -16,213 +16,281 @@ const receitas = [
     { alvo: ['T', 'G', 'A', 'C'], nome: 'Gene Mutante' },
     { alvo: ['G', 'T', 'C', 'A'], nome: 'Fator RH' }
 ];
+const totalReceitas = receitas.length;
 
-// Elementos
-const elStartScreen = document.getElementById('start-screen');
-const elInstructionsScreen = document.getElementById('instructions-screen');
-const elApp = document.getElementById('app');
+// Falas do mascote
+const FALAS = {
+    menu: ['Oi! Vamos criar DNA, nya~?', 'Pronto para o laboratório, nya?'],
+    livro: ['Estude bem as receitas, nya!', 'Decore as sequências!'],
+    acerto: ['Nya! Acertou!', 'Perfeito, nya~!', 'Você é demais!'],
+    erro: ['Nyaa... tente de novo!', 'Quase! Lembre da receita.', 'Ops! Olhe o livro na próxima.'],
+    vitoria: 'Nyaa! Você completou tudo! 🎉',
+    derrota: 'Não desanime, nya! Estude de novo!'
+};
 
-const elVidas = document.getElementById('lives');
-const elProgresso = document.getElementById('progress');
-const elAlvoDNA = document.getElementById('target-dna');
-const elJogadorDNA = document.getElementById('player-dna');
-const btnValidar = document.getElementById('btn-validate');
-const elFeedback = document.getElementById('feedback-message');
-const elEndScreen = document.getElementById('end-screen');
-const elEndTitle = document.getElementById('end-title');
-const elEndText = document.getElementById('end-text');
+// =========================================
+// ESTADO
+// =========================================
+let ordem = [];
+let posicao = 0;            // quantas receitas já foram acertadas
+let vidas = VIDAS_INICIAIS;
+let sequenciaJogador = [];
+let bloqueado = false;      // trava cliques durante as animações
+let jogoAtivo = false;
+let tempoInicio = Date.now();
+let paginaLivro = 0;
+let livroOrigem = 'menu';   // 'menu' ou 'jogo'
+let timers = [];
+let timerFeedback = null;
+let timerFala = null;
 
-// Contrato do portal
-window.parent.postMessage({ type: "vrgame:ready" }, "*");
-function enviarTamanho() {
-    window.parent.postMessage({ type: "vrgame:resize", height: document.body.scrollHeight }, "*");
+// =========================================
+// ELEMENTOS
+// =========================================
+const $ = (id) => document.getElementById(id);
+const elStart = $('start-screen');
+const elInstr = $('instructions-screen');
+const elBook = $('book-screen');
+const elApp = $('app');
+const elVidas = $('lives');
+const elProgresso = $('progress');
+const elBarra = $('progress-bar');
+const elGeneName = $('gene-name');
+const elGeneHint = $('gene-hint');
+const elJogadorDNA = $('player-dna');
+const btnValidar = $('btn-validate');
+const btnVerLivro = $('btn-open-book');
+const elFeedback = $('feedback-message');
+const elEndScreen = $('end-screen');
+const elEndTitle = $('end-title');
+const elEndText = $('end-text');
+const elMascote = $('mascote');
+const elFala = $('mascote-fala');
+
+// =========================================
+// CONTRATO DO PORTAL
+// =========================================
+function enviarMensagemPortal(msg) {
+    try { window.parent.postMessage(msg, '*'); } catch (e) { /* ignora */ }
 }
+function enviarTamanho() {
+    enviarMensagemPortal({ type: 'vrgame:resize', height: document.body.scrollHeight });
+}
+enviarMensagemPortal({ type: 'vrgame:ready' });
 window.addEventListener('resize', enviarTamanho);
 enviarTamanho();
 
-// FLUXO DE TELAS
-document.getElementById('btn-play').addEventListener('click', () => {
-    elStartScreen.classList.add('hidden');
-    elInstructionsScreen.classList.remove('hidden');
+window.addEventListener('message', (event) => {
+    if (event.data === 'vrgame:fullscreen') {
+        if (!document.fullscreenElement) document.documentElement.requestFullscreen();
+        else document.exitFullscreen();
+    }
 });
 
-document.getElementById('btn-start-game').addEventListener('click', () => {
-    elInstructionsScreen.classList.add('hidden');
-    elApp.classList.remove('hidden');
-    iniciarJogo();
-});
+// =========================================
+// UTILIDADES
+// =========================================
+const sortear = (lista) => lista[Math.floor(Math.random() * lista.length)];
 
-document.getElementById('btn-restart').addEventListener('click', () => {
+function embaralhar(lista) {
+    const copia = [...lista];
+    for (let i = copia.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copia[i], copia[j]] = [copia[j], copia[i]];
+    }
+    return copia;
+}
+
+function agendar(fn, ms) {
+    const id = setTimeout(fn, ms);
+    timers.push(id);
+}
+function limparTimers() {
+    timers.forEach(clearTimeout);
+    timers = [];
+}
+
+function formatarTempo(ms) {
+    const total = Math.round(ms / 1000);
+    const m = Math.floor(total / 60);
+    const s = String(total % 60).padStart(2, '0');
+    return `${m}:${s}`;
+}
+
+// =========================================
+// MASCOTE
+// =========================================
+function falar(texto, ms = 2800) {
+    elFala.textContent = texto;
+    elFala.classList.add('visivel');
+    clearTimeout(timerFala);
+    timerFala = setTimeout(() => elFala.classList.remove('visivel'), ms);
+}
+
+function mascoteReagir(estado, fala) {
+    elMascote.classList.remove('feliz', 'triste');
+    void elMascote.offsetWidth; // reinicia a animação
+    elMascote.classList.add(estado);
+    setTimeout(() => elMascote.classList.remove(estado), 1000);
+    if (fala) falar(fala);
+}
+
+// =========================================
+// TELAS
+// =========================================
+function mostrarTela(tela) {
+    // tela: menu | instrucoes | livro | livro-jogo | jogo | fim
+    document.body.dataset.tela = tela === 'livro-jogo' ? 'jogo' : tela;
+    elStart.classList.toggle('hidden', tela !== 'menu');
+    elInstr.classList.toggle('hidden', tela !== 'instrucoes');
+    elBook.classList.toggle('hidden', tela !== 'livro' && tela !== 'livro-jogo');
+    elApp.classList.toggle('hidden', !['jogo', 'livro-jogo', 'fim'].includes(tela));
+    setTimeout(enviarTamanho, 50);
+}
+
+$('btn-play').addEventListener('click', () => mostrarTela('instrucoes'));
+$('btn-start-game').addEventListener('click', () => abrirLivro('menu'));
+
+$('btn-restart').addEventListener('click', () => {
+    limparTimers();
+    jogoAtivo = false;
     elEndScreen.classList.add('hidden');
-    elApp.classList.add('hidden');
-    elStartScreen.classList.remove('hidden'); // Volta pro menu inicial
+    mostrarTela('menu');
+    falar(sortear(FALAS.menu));
 });
 
-// INICIAR O JOGO
+$('btn-again').addEventListener('click', () => {
+    elEndScreen.classList.add('hidden');
+    abrirLivro('menu'); // estuda de novo antes de jogar
+});
+
+// =========================================
+// LIVRO DE RECEITAS
+// =========================================
+function construirLivro() {
+    const container = $('book-pages');
+    container.innerHTML = '';
+    const totalPaginas = Math.ceil(totalReceitas / RECEITAS_POR_PAGINA);
+
+    for (let p = 0; p < totalPaginas; p++) {
+        const pagina = document.createElement('div');
+        pagina.className = 'page';
+
+        const titulo = document.createElement('h3');
+        titulo.textContent = `Página ${p + 1}`;
+        pagina.appendChild(titulo);
+
+        receitas.slice(p * RECEITAS_POR_PAGINA, (p + 1) * RECEITAS_POR_PAGINA).forEach((r, i) => {
+            const card = document.createElement('div');
+            card.className = 'recipe-card';
+
+            const num = document.createElement('span');
+            num.className = 'recipe-num';
+            num.textContent = p * RECEITAS_POR_PAGINA + i + 1;
+
+            const nome = document.createElement('span');
+            nome.className = 'recipe-name';
+            nome.textContent = r.nome;
+
+            const bases = document.createElement('span');
+            bases.className = 'recipe-bases';
+            r.alvo.forEach((b) => {
+                const mini = document.createElement('span');
+                mini.className = `mini-base base-${b}`;
+                mini.textContent = b;
+                bases.appendChild(mini);
+            });
+
+            card.append(num, nome, bases);
+            pagina.appendChild(card);
+        });
+
+        container.appendChild(pagina);
+    }
+}
+
+function irParaPagina(n) {
+    const paginas = document.querySelectorAll('#book-pages .page');
+    paginaLivro = Math.max(0, Math.min(n, paginas.length - 1));
+    paginas.forEach((p, i) => p.classList.toggle('ativa', i === paginaLivro));
+    $('book-indicator').textContent = `Página ${paginaLivro + 1} de ${paginas.length}`;
+    $('btn-prev-page').disabled = paginaLivro === 0;
+    $('btn-next-page').disabled = paginaLivro === paginas.length - 1;
+}
+
+function abrirLivro(origem) {
+    livroOrigem = origem;
+    irParaPagina(0);
+    $('btn-book-ok').textContent = origem === 'jogo' ? '↩ Voltar ao jogo' : 'Já decorei! Jogar';
+    mostrarTela(origem === 'jogo' ? 'livro-jogo' : 'livro');
+    falar(sortear(FALAS.livro));
+}
+
+function fecharLivro() {
+    if (livroOrigem === 'jogo') {
+        mostrarTela('jogo');
+    } else {
+        mostrarTela('jogo');
+        iniciarJogo();
+    }
+}
+
+$('btn-prev-page').addEventListener('click', () => irParaPagina(paginaLivro - 1));
+$('btn-next-page').addEventListener('click', () => irParaPagina(paginaLivro + 1));
+$('btn-book-ok').addEventListener('click', fecharLivro);
+
+if (PERMITIR_CONSULTAR_LIVRO) {
+    btnVerLivro.addEventListener('click', () => {
+        if (jogoAtivo && !bloqueado) abrirLivro('jogo');
+    });
+} else {
+    btnVerLivro.classList.add('hidden');
+}
+
+// =========================================
+// JOGO
+// =========================================
 function iniciarJogo() {
-    receitaAtual = 0;
-    vidas = 3;
+    limparTimers();
+    ordem = embaralhar(receitas.map((_, i) => i));
+    posicao = 0;
+    vidas = VIDAS_INICIAIS;
+    bloqueado = false;
+    jogoAtivo = true;
     tempoInicio = Date.now();
+    elEndScreen.classList.add('hidden');
     atualizarStatus();
     carregarReceita();
+    falar('Boa sorte, nya!');
+}
+
+function receitaDaVez() {
+    return receitas[ordem[posicao]];
 }
 
 function carregarReceita() {
-    if (receitaAtual >= totalReceitas) {
+    if (posicao >= totalReceitas) {
         finalizarJogo(true);
         return;
     }
-
-    const receita = receitas[receitaAtual];
-    elAlvoDNA.innerHTML = '';
-    
-    const tituloGene = document.createElement('div');
-    tituloGene.style.width = '100%';
-    tituloGene.style.textAlign = 'center';
-    tituloGene.style.fontWeight = 'bold';
-    tituloGene.style.marginBottom = '10px';
-    tituloGene.innerText = `Gene: ${receita.nome}`;
-    elAlvoDNA.appendChild(tituloGene);
-
-    receita.alvo.forEach(base => {
-        const box = document.createElement('div');
-        box.className = 'base-box';
-        box.innerText = base;
-        elAlvoDNA.appendChild(box);
-    });
-
-    sequenciaJogador = [];
+    const receita = receitaDaVez();
+    elGeneName.textContent = `🧬 ${receita.nome}`;
+    elGeneHint.textContent = `Monte a sequência de ${receita.alvo.length} bases. Lembre do livro!`;
+    sequenciaJogador = Array(receita.alvo.length).fill(null);
+    elJogadorDNA.classList.remove('erro-shake');
+    bloqueado = false;
     renderizarBancada();
 }
 
-function renderizarBancada() {
+function renderizarBancada(marcas) {
     elJogadorDNA.innerHTML = '';
-    const receita = receitas[receitaAtual];
 
-    receita.alvo.forEach((_, index) => {
+    sequenciaJogador.forEach((base, index) => {
         const slot = document.createElement('div');
-        slot.className = 'base-box dropzone';
+        slot.className = 'base-box';
         slot.dataset.index = index;
 
-        if (sequenciaJogador[index]) {
-            slot.innerText = sequenciaJogador[index];
-            slot.classList.remove('dropzone');
-            slot.classList.add('draggable');
-            
-            slot.addEventListener('click', () => {
-                sequenciaJogador[index] = null;
-                renderizarBancada();
-            });
-        } else {
-            slot.addEventListener('dragover', (e) => {
-                e.preventDefault();
-                slot.classList.add('hover');
-            });
-            slot.addEventListener('dragleave', () => slot.classList.remove('hover'));
-            slot.addEventListener('drop', (e) => {
-                e.preventDefault();
-                slot.classList.remove('hover');
-                const baseArrastada = e.dataTransfer.getData('text');
-                sequenciaJogador[index] = baseArrastada;
-                renderizarBancada();
-            });
-        }
-
-        elJogadorDNA.appendChild(slot);
-    });
-
-    const preenchido = sequenciaJogador.length === receita.alvo.length && sequenciaJogador.every(b => b !== null);
-    btnValidar.disabled = !preenchido;
-}
-
-// Configuração do Inventário (Arrastar e Clicar)
-document.querySelectorAll('.draggable').forEach(item => {
-    item.addEventListener('dragstart', (e) => {
-        e.dataTransfer.setData('text', e.target.dataset.base);
-    });
-
-    item.addEventListener('click', () => {
-        // Impede clique se o jogo estiver escondido ou finalizado
-        if (elApp.classList.contains('hidden') || !elEndScreen.classList.contains('hidden')) return;
-
-        const receita = receitas[receitaAtual];
-        const espacoVazio = sequenciaJogador.findIndex(b => b === null || b === undefined);
-        
-        if (espacoVazio !== -1 || sequenciaJogador.length < receita.alvo.length) {
-            const index = espacoVazio !== -1 ? espacoVazio : sequenciaJogador.length;
-            sequenciaJogador[index] = item.dataset.base;
-            renderizarBancada();
-        }
-    });
-});
-
-function atualizarStatus() {
-    elVidas.innerText = `Vidas: ${'❤️'.repeat(vidas)}`;
-    elProgresso.innerText = `Receitas: ${receitaAtual} / ${totalReceitas}`;
-}
-
-function mostrarFeedback(texto, tipo) {
-    elFeedback.innerText = texto;
-    elFeedback.className = tipo === 'sucesso' ? 'feedback-success' : 'feedback-error';
-    
-    setTimeout(() => {
-        elFeedback.className = 'hidden';
-    }, 2000);
-}
-
-// Botão de Validar
-btnValidar.addEventListener('click', () => {
-    const receita = receitas[receitaAtual];
-    const acertou = sequenciaJogador.every((base, index) => base === receita.alvo[index]);
-
-    if (acertou) {
-        mostrarFeedback("DNA Perfeito! Você criou o gene.", 'sucesso');
-        receitaAtual++;
-        atualizarStatus();
-        setTimeout(carregarReceita, 1500);
-    } else {
-        vidas--;
-        atualizarStatus();
-        mostrarFeedback("Errado! O DNA não combina.", 'erro');
-        sequenciaJogador = [];
-        setTimeout(renderizarBancada, 1000);
-
-        if (vidas <= 0) {
-            setTimeout(() => finalizarJogo(false), 1500);
-        }
-    }
-});
-
-function finalizarJogo(vitoria) {
-    elEndScreen.classList.remove('hidden');
-    
-    if (vitoria) {
-        elEndTitle.innerText = "Parabéns!";
-        elEndTitle.style.color = "var(--success)";
-        elEndText.innerText = "Você montou todos os DNAs e completou a Bancada Genética!";
-    } else {
-        elEndTitle.innerText = "Fim de Jogo";
-        elEndTitle.style.color = "var(--error)";
-        elEndText.innerText = "Você ficou sem vidas. Tente novamente!";
-    }
-
-    const tempoTotal = Date.now() - tempoInicio;
-    window.parent.postMessage({
-        type: "vrgame:finish",
-        score: vitoria ? totalReceitas : receitaAtual,
-        maxScore: totalReceitas,
-        timeMs: tempoTotal,
-        detail: { jogo: "bancada-genetica" }
-    }, "*");
-}
-
-// Contrato Portal (Fullscreen)
-window.addEventListener('message', (event) => {
-    if (event.data === "vrgame:fullscreen") {
-        if (!document.fullscreenElement) {
-            document.documentElement.requestFullscreen();
-        } else {
-            document.exitFullscreen();
-        }
-    }
-});
+        if (base) {
+            slot.textContent = base;
+            slot.classList.add(`base-${base}`);
+            if (marcas && marcas[index])
