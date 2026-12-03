@@ -1,0 +1,16 @@
+{
+  "slug": "bancada-genetica",
+  "title": "Bancada Genética",
+  "author": "Carlos",
+  "authorClass": "9º Ano",
+  "discipline": "Ciências",
+  "grades": ["9º Ano"],
+  "tags": ["genética", "dna", "ciências", "craft"],
+  "description": "Um jogo estilo bancada de criação onde o jogador arrasta as bases nitrogenadas (A, T, C, G) para montar fitas de DNA e criar genes.",
+  "instructions": "Arraste as letras do inventário para a bancada e clique em Validar DNA. Você tem 3 vidas.",
+  "duration": 180,
+  "version": "1.0.0",
+  "entry": "index.html",
+  "cover": "cover.svg",
+  "createdAt": "2024-05-20"
+}

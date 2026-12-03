@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bancada Genética</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="manifest" href="manifest.json">
+</head>
+<body>
+    <div id="app">
+        <!-- Cabeçalho -->
+        <header id="top-bar">
+            <h1>Bancada Genética</h1>
+            <div id="status-container">
+                <span id="lives">Vidas: ❤️❤️❤️</span>
+                <span id="progress">Receitas: 0 / 8</span>
+            </div>
+        </header>
+
+        <!-- Área Principal -->
+        <main>
+            <!-- Receita Alvo -->
+            <section id="target-area">
+                <h2>Receita de DNA:</h2>
+                <div id="target-dna" class="dna-strand"></div>
+            </section>
+
+            <!-- Bancada de Criação -->
+            <section id="crafting-area">
+                <h2>Sua Bancada:</h2>
+                <div id="player-dna" class="dna-strand"></div>
+                <button id="btn-validate" disabled>Validar DNA</button>
+            </section>
+
+            <!-- Inventário -->
+            <section id="inventory-area">
+                <h2>Bases Nitrogenadas:</h2>
+                <div id="inventory" class="inventory-grid">
+                    <div class="base-box draggable" draggable="true" data-base="A">A</div>
+                    <div class="base-box draggable" draggable="true" data-base="T">T</div>
+                    <div class="base-box draggable" draggable="true" data-base="C">C</div>
+                    <div class="base-box draggable" draggable="true" data-base="G">G</div>
+                </div>
+            </section>
+        </main>
+
+        <!-- Mensagens de Feedback -->
+        <div id="feedback-message" class="hidden"></div>
+
+        <!-- Tela de Fim de Jogo -->
+        <div id="end-screen" class="hidden">
+            <h2 id="end-title">Fim de Jogo</h2>
+            <p id="end-text"></p>
+            <button id="btn-restart">Jogar Novamente</button>
+        </div>
+    </div>
+
+    <script src="game.js"></script>
+</body>
+</html>
