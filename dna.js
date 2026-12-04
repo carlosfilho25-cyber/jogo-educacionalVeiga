@@ -37,6 +37,9 @@
         { a: '#14B8A6', b: '#F97316', rung: '#F97316', estilo: 'degraus' }    // turquesa e laranja
     ];
 
+    // Tamanho do DNA: 1 = normal, 0.6 = menor, 0.4 = bem pequeno
+    const TAMANHO = 0.55;
+
     let W = 0;
     let H = 0;
     let helices = [];
@@ -56,8 +59,8 @@
 
     function nova(inicial) {
         const paleta = PALETAS[Math.floor(Math.random() * PALETAS.length)];
-        const escala = 0.6 + Math.random() * 0.7;
-        const comprimento = 220 * escala + Math.random() * 120;
+        const escala = (0.6 + Math.random() * 0.7) * TAMANHO;
+        const comprimento = 220 * escala + Math.random() * 120 * TAMANHO;
         return {
             p: paleta,
             escala: escala,

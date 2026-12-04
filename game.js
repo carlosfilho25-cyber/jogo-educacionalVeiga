@@ -144,7 +144,7 @@ function mostrarTela(tela) {
     elStart.classList.toggle('hidden', tela !== 'menu');
     elInstr.classList.toggle('hidden', tela !== 'instrucoes');
     elBook.classList.toggle('hidden', tela !== 'livro' && tela !== 'livro-jogo');
-    elApp.classList.toggle('hidden', !['jogo', 'livro-jogo', 'fim'].includes(tela));
+    elApp.classList.toggle('hidden', !['jogo', 'fim'].includes(tela));
     setTimeout(enviarTamanho, 50);
 }
 
@@ -468,4 +468,4 @@ function finalizarJogo(vitoria) {
 construirLivro();
 irParaPagina(0);
 mostrarTela('menu');
-setTimeout(() => falar(sortear(FALAS.menu)), 700);a
+setTimeout(() => falar(sortear(FALAS.menu)), 700);
